@@ -1583,8 +1583,9 @@ function calculate_freq_resp() {
 
 }
 
+var lpf_init = false
+var lpf_out = [new Array(12).fill(0)]
 function load_vtol_time_history_data(t_start, t_end, axis) {
-
 
     let timeRATE_arr = log.get("RATE", "TimeUS")
     const ind1_i = nearestIndex(timeRATE_arr, t_start*1000000)
@@ -1687,13 +1688,47 @@ function load_vtol_time_history_data(t_start, t_end, axis) {
     PilotInputData = PilotInputData.slice(ind1_s, ind2_s)
     PilotInputData = array_scale(PilotInputData, 0.01745)
 
+    // condition data using low pass filter to remove high frequency noise
+    const cutoff_freq = 5 //hz
+    const RC = 1/(2*Math.PI*cutoff_freq)
+    const dt = 1/samplerate
+    const alpha = dt/(RC+dt)
+    const len = PilotInputData.length
+    for (let k=0;k<len;k++) {
+        if (lpf_init) {
+            PilotInputData[k] = lpf_out[0] + (PilotInputData[k] - lpf_out[0]) * alpha;
+            ActInputData[k] = lpf_out[1] + (ActInputData[k] - lpf_out[1]) * alpha;
+            RateTgtData[k] = lpf_out[2] + (RateTgtData[k] - lpf_out[2]) * alpha;
+            RateData[k] = lpf_out[3] + (RateData[k] - lpf_out[3]) * alpha;
+            AttTgtData[k] = lpf_out[4] + (AttTgtData[k] - lpf_out[4]) * alpha;
+            AttData[k] = lpf_out[5] + (AttData[k] - lpf_out[5]) * alpha;
+            GyroRawData[k] = lpf_out[6] + (GyroRawData[k] - lpf_out[6]) * alpha;
+            lpf_out[0] = PilotInputData[k];
+            lpf_out[1] = ActInputData[k];
+            lpf_out[2] = RateTgtData[k];
+            lpf_out[3] = RateData[k];
+            lpf_out[4] = AttTgtData[k];
+            lpf_out[5] = AttData[k];
+            lpf_out[6] = GyroRawData[k];
+        } else {
+            lpf_init = true;
+            lpf_out[0]= PilotInputData[k];
+            lpf_out[1] = ActInputData[k];
+            lpf_out[2] = RateTgtData[k];
+            lpf_out[3] = RateData[k];
+            lpf_out[4] = AttTgtData[k];
+            lpf_out[5] = AttData[k];
+            lpf_out[6] = GyroRawData[k];
+        }
+    }
+    lpf_init = false
+
     // Pull Targ for input to Attitude Disturbance Rejection Transfer Function
     DRBInputData = PilotInputData
     DRBRespData = array_sub(AttData, DRBInputData)
 
     SysBLInputData = ActInputData
     SysBLOutputData = array_sub(array_scale(PilotInputData, 1.0/0.01745), ActInputData)
-
 
     var data = {
         PilotInput: PilotInputData,
