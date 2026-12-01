@@ -1484,6 +1484,9 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
         PSCN_TVN = PSCN_TVN.slice(ind1_n, ind2_n)
         let PSCN_VN = Array.from(log.get("PSCN", "VN"))
         PSCN_VN = PSCN_VN.slice(ind1_n, ind2_n)
+        // Desired and actual velocity signals are used instead of position signals to keep from having to 
+        // remove bias in position data.  This has no effect on the frequency response since the frequency response
+        // of actual to desired position is the same as actual to desired velocity.
         let PSCN_TPN = Array.from(log.get("PSCN", "DVN"))
         PSCN_TPN = PSCN_TPN.slice(ind1_n, ind2_n)
         let PSCN_PN = Array.from(log.get("PSCN", "VN"))
@@ -1495,6 +1498,9 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
         PSCE_TVE = PSCE_TVE.slice(ind1_e, ind2_e)
         let PSCE_VE = Array.from(log.get("PSCE", "VE"))
         PSCE_VE = PSCE_VE.slice(ind1_e, ind2_e)
+        // Desired and actual velocity signals are used instead of position signals to keep from having to 
+        // remove bias in position data.  This has no effect on the frequency response since the frequency response
+        // of actual to desired position is the same as actual to desired velocity.
         let PSCE_TPE = Array.from(log.get("PSCE", "DVE"))
         PSCE_TPE = PSCE_TPE.slice(ind1_e, ind2_e)
         let PSCE_PE = Array.from(log.get("PSCE", "VE"))
