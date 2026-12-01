@@ -1538,12 +1538,17 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
 
     // Pull Targ for input to Attitude Disturbance Rejection Transfer Function
     DRBInputData = PilotInputData
+    
     // use integrated velocity to remove bias from position data
     let intrate = new Array(RateData.length).fill(0);
     for (let k=1;k<RateData.length;k++) {
         intrate[k] = intrate[k-1] + RateData[k] / samplerate;
     }
-    DRBRespData = array_add(DRBInputData, intrate)
+    if (sid_axis == 14 || sid_axis == 15) {
+        DRBRespData = array_add(DRBInputData, intrate)
+    } else {
+        DRBRespData = array_add(DRBInputData, RateData)
+    }
 
     console.log("DRBinputData: ", DRBInputData)
     console.log("intrate: ", intrate)
