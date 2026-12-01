@@ -1413,14 +1413,21 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
         heading = Array.from(log.get("ATT", "DesYaw"))
     }
     heading = heading.slice(ind1_a, ind2_a)
-    const sinhdg = Math.sin(array_mean(heading)*Math.PI/180)
-    const coshdg = Math.cos(array_mean(heading)*Math.PI/180)
+    let sinhdg_arr = new Array(heading.length).fill(0);
+    let coshdg_arr = new Array(heading.length).fill(0);
+    for (let k=0;k<heading.length;k++) {
+        sinhdg_arr[k] = Math.sin(heading[k]*Math.PI/180);
+        coshdg_arr[k] = Math.cos(heading[k]*Math.PI/180);
+    }
+    const meanhdg = Math.atan2(array_mean(sinhdg_arr),array_mean(coshdg_arr));
+    const sinhdg = Math.sin(meanhdg);
+    const coshdg = Math.cos(meanhdg);
 
     const timeSIDD = log.get("SIDD", "TimeUS")
     const ind1_s = nearestIndex(timeSIDD, t_start*1000000)
     const ind2_s = nearestIndex(timeSIDD, t_end*1000000)
 
-    console.log(array_mean(heading))
+    console.log(meanhdg*57.3)
     
     var ActInputData
     var RateTgtData
@@ -1541,6 +1548,7 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
     
     // use integrated velocity to remove bias from position data
     let intrate = new Array(RateData.length).fill(0);
+    intrate[0] = RateData[0];
     for (let k=1;k<RateData.length;k++) {
         intrate[k] = intrate[k-1] + RateData[k] / samplerate;
     }
