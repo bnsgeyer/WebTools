@@ -465,9 +465,18 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
     // no pilot feel in position controller
     const Ret_pilot = [new Array(len).fill(1), new Array(len).fill(0)]
 
-    // calculate transfer function for attitude Distrubance Rejection
+    // calculate transfer function for position Distrubance Rejection
     var minus_one = [new Array(H_acft[0].length).fill(-1), new Array(H_acft[0].length).fill(0)]
-    const Ret_DRB = complex_div(H_PID_Acft_plus_one, PID_Acft_ANGP_plus_one_plus_one)
+    var Ret_DRB = complex_div(H_PID_Acft_plus_one, PID_Acft_ANGP_plus_one_plus_one)
+    if (sid_axis == 16 || sid_axis == 17) {
+        var H_PID_Acft_AngP_plus_one = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
+        var H_PID_Acft_AngP = complex_mul(PID_Acft, Ang_P_H.H_total)
+        for (let k=0;k<H_acft[0].length+1;k++) {
+            H_PID_Acft_AngP_plus_one[0][k] = H_PID_Acft_AngP[0][k] + 1
+            H_PID_Acft_AngP_plus_one[1][k] = H_PID_Acft_AngP[1][k]
+        }
+        Ret_DRB = complex_div(H_PID_Acft_AngP_plus_one, PID_Acft_ANGP_plus_one_plus_one)
+    }
    
     const Ret_att_bl =  [new Array(len).fill(1), new Array(len).fill(0)]
 
@@ -1552,10 +1561,10 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
     for (let k=1;k<RateData.length;k++) {
         intrate[k] = intrate[k-1] + RateData[k] / samplerate;
     }
-    if (sid_axis == 14 || sid_axis == 15) {
-        DRBRespData = array_add(DRBInputData, intrate)
-    } else {
+    if (sid_axis == 16 || sid_axis == 17) {
         DRBRespData = array_add(DRBInputData, RateData)
+    } else {
+        DRBRespData = array_add(DRBInputData, intrate)
     }
 
     console.log("DRBinputData: ", DRBInputData)
