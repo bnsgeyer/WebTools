@@ -1557,7 +1557,6 @@ function load_posctrl_time_history_data(t_start, t_end, axis) {
     
     // use integrated velocity to remove bias from position data
     let intrate = new Array(RateData.length).fill(0);
-    intrate[0] = RateData[0];
     for (let k=1;k<RateData.length;k++) {
         intrate[k] = intrate[k-1] + RateData[k] / samplerate;
     }
