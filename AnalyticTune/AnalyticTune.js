@@ -257,7 +257,7 @@ function calculate_attctrl_predicted_TF(H_acft, sample_rate, window_size) {
     FF_filter.push(new feedforward(PID_rate, get_form(param_prefix + "FF") * aspeed / eas2tas,get_form(param_prefix + "D_FF") * aspeed / eas2tas))
     const FF_H = evaluate_transfer_functions([FF_filter], freq_max, freq_step, use_dB, unwrap_phase)
     var FFPID_H = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         FFPID_H[0][k] = PID_H_TOT[0][k] + FF_H.H_total[0][k]
         FFPID_H[1][k] = PID_H_TOT[1][k] + FF_H.H_total[1][k]
     }
@@ -295,7 +295,7 @@ function calculate_attctrl_predicted_TF(H_acft, sample_rate, window_size) {
     const FFPID_Acft = complex_mul(H_acft, FFPID_H)
     const FLTT_FFPID_Acft = complex_mul(FFPID_Acft, TGT_FILT_H)
 
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         H_PID_Acft_plus_one[0][k] = INS_PID_Acft[0][k] + 1
         H_PID_Acft_plus_one[1][k] = INS_PID_Acft[1][k]
     }
@@ -316,7 +316,7 @@ function calculate_attctrl_predicted_TF(H_acft, sample_rate, window_size) {
     const rate_ANGP = complex_mul(Ret_rate, Ang_P_H.H_total)
     var rate_ANGP_plus_one = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
     var ANGP_plus_one = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         rate_ANGP_plus_one[0][k] = rate_ANGP[0][k] + 1
         rate_ANGP_plus_one[1][k] = rate_ANGP[1][k]
         ANGP_plus_one[0][k] = Ang_P_H.H_total[0][k] + 1
@@ -353,7 +353,7 @@ function calculate_attctrl_predicted_TF(H_acft, sample_rate, window_size) {
     var bl_temp = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
     var bl_temp1 = complex_mul(Ang_P_H.H_total, FLTT_FFPID_Acft)
     var bl_temp2 = complex_mul(INS_H.H_total, PID_Acft)
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         bl_temp[0][k] = bl_temp1[0][k] + bl_temp2[0][k]
         bl_temp[1][k] = bl_temp1[1][k] + bl_temp2[1][k]
     }
@@ -404,7 +404,7 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
     FF_filter.push(new feedforward(PID_rate, get_form(param_prefix + "FF"), 0.0))
     const FF_H = evaluate_transfer_functions([FF_filter], freq_max, freq_step, use_dB, unwrap_phase)
     var FFPID_H = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         FFPID_H[0][k] = PID_H_TOT[0][k] + FF_H.H_total[0][k]
         FFPID_H[1][k] = PID_H_TOT[1][k] + FF_H.H_total[1][k]
     }
@@ -413,14 +413,14 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
 
     // calculation of transfer function for the rate controller (includes serveral intermediate steps)
     var H_PID_Acft_plus_one = [new Array(PID_H_TOT[0].length).fill(0), new Array(PID_H_TOT[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         H_PID_Acft_plus_one[0][k] = PID_Acft[0][k] + 1
         H_PID_Acft_plus_one[1][k] = PID_Acft[1][k]
     }
 
     const FFPID_Acft = complex_mul(H_acft, FFPID_H)
 
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         H_PID_Acft_plus_one[0][k] = PID_Acft[0][k] + 1
         H_PID_Acft_plus_one[1][k] = PID_Acft[1][k]
     }
@@ -434,7 +434,7 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
 
     // calculate transfer function for attitude controller with feedforward enabled (includes intermediate steps)
     var ANGP_plus_one = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         ANGP_plus_one[0][k] = Ang_P_H.H_total[0][k] + 1
         ANGP_plus_one[1][k] = Ang_P_H.H_total[1][k]
     }
@@ -446,13 +446,13 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
 
     // transfer function of attitude controller without feedforward
     var Ret_att_nff_num = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         Ret_att_nff_num[0][k] = complex_mul(H_acft, s_H.H_total)[0][k] + PID_Acft_ANGP_plus_one[0][k]
         Ret_att_nff_num[1][k] = complex_mul(H_acft, s_H.H_total)[1][k] + PID_Acft_ANGP_plus_one[1][k]
     }
     // calculate transfer function for attitude controller with feedforward enabled (includes intermediate steps)
     var PID_Acft_ANGP_plus_one_plus_one = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         PID_Acft_ANGP_plus_one_plus_one[0][k] = PID_Acft_ANGP_plus_one[0][k] + 1
         PID_Acft_ANGP_plus_one_plus_one[1][k] = PID_Acft_ANGP_plus_one[1][k]
     }
@@ -471,7 +471,7 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
     if (sid_axis == 16 || sid_axis == 17) {
         var H_PID_Acft_AngP_plus_one = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
         var H_PID_Acft_AngP = complex_mul(PID_Acft, Ang_P_H.H_total)
-        for (let k=0;k<H_acft[0].length+1;k++) {
+        for (let k=0;k<H_acft[0].length;k++) {
             H_PID_Acft_AngP_plus_one[0][k] = H_PID_Acft_AngP[0][k] + 1
             H_PID_Acft_AngP_plus_one[1][k] = H_PID_Acft_AngP[1][k]
         }
@@ -485,7 +485,7 @@ function calculate_posctrl_predicted_TF(H_acft, sample_rate, window_size) {
     var bl_temp = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
     var bl_temp1 = complex_mul(Ang_P_H.H_total, PID_Acft)
     var bl_temp2 = H_PID_Acft_plus_one
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         bl_temp[0][k] = bl_temp1[0][k] + bl_temp2[0][k]
         bl_temp[1][k] = bl_temp1[1][k] + bl_temp2[1][k]
     }
@@ -537,7 +537,7 @@ function calculate_posctrl_vert_predicted_TF(H_acft, sample_rate, window_size) {
     FF_filter.push(new feedforward(PID_rate, get_form(param_prefix + "FF"),get_form(param_prefix + "D_FF")))
     const FF_H = evaluate_transfer_functions([FF_filter], freq_max, freq_step, use_dB, unwrap_phase)
     var FFPID_H = [new Array(H_acft[0].length).fill(0), new Array(H_acft[0].length).fill(0)]
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         FFPID_H[0][k] = PID_H_TOT[0][k] + FF_H.H_total[0][k]
         FFPID_H[1][k] = PID_H_TOT[1][k] + FF_H.H_total[1][k]
     }
@@ -578,7 +578,7 @@ function calculate_posctrl_vert_predicted_TF(H_acft, sample_rate, window_size) {
     const FFPID_Acft = complex_mul(acft_fltth, FFPID_H)
     const FLTT_FFPID_Acft = complex_mul(FFPID_Acft, TGT_FILT_H)
 
-    for (let k=0;k<H_acft[0].length+1;k++) {
+    for (let k=0;k<H_acft[0].length;k++) {
         H_PID_Acft_plus_one[0][k] = PID_Acft[0][k] + 1
         H_PID_Acft_plus_one[1][k] = PID_Acft[1][k]
     }
@@ -1828,11 +1828,37 @@ function save_parameters() {
                 var value = inputs[v].value;
                 params += name + "," + param_to_string(value) + "\n";
             }
+            // for vertical accel, save the position controller params too
+            if (page_axis == "Vertical-Accel") {
+                var param_prefix
+                if (vehicle_type == "ArduPlane_VTOL") {
+                    param_prefix = "Q_P_VELZ_"
+                } else {
+                    param_prefix = "PSC_VELZ_"
+                }
+                if (name.startsWith(param_prefix)) {
+                    var value = inputs[v].value;
+                    params += name + "," + param_to_string(value) + "\n";
+                }
+            }
+            // for vertical, save the acceleration controller params too
+            if (page_axis == "Vertical") {
+                var param_prefix
+                if (vehicle_type == "ArduPlane_VTOL") {
+                    param_prefix = "Q_P_ACCZ_"
+                } else {
+                    param_prefix = "PSC_ACCZ_"
+                }
+                if (name.startsWith(param_prefix)) {
+                    var value = inputs[v].value;
+                    params += name + "," + param_to_string(value) + "\n";
+                }
+            }
             if (name.startsWith(get_angle_param_prefix())) {
                 var value = inputs[v].value;
                 params += name + "," + param_to_string(value) + "\n";
             }
-            if (page_axis != "Longitudinal" && page_axis != "Lateral" && page_axis != "Vertical" && page_axis != "Vertical-Accel") {
+            if (page_axis != "Longitudinal" && page_axis != "Lateral" && page_axis != "Vertical") {
                 NEF_num = document.getElementById(get_rate_param_prefix() + 'NEF').value
                 NTF_num = document.getElementById(get_rate_param_prefix() + 'NTF').value
                 if (NEF_num > 0) {
