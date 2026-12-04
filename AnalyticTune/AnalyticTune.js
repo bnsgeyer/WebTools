@@ -1853,6 +1853,25 @@ function save_parameters() {
                     var value = inputs[v].value;
                     params += name + "," + param_to_string(value) + "\n";
                 }
+                NEF_num = document.getElementById(param_prefix + 'NEF').value
+                NTF_num = document.getElementById(param_prefix + 'NTF').value
+                if (NEF_num > 0) {
+                    if (name.startsWith("FILT" + NEF_num + "_")) {
+                        var value = inputs[v].value;
+                        params += name + "," + param_to_string(value) + "\n";
+                    }
+                }
+                if (NTF_num > 0 && NEF_num != NTF_num) {
+                    if (name.startsWith("FILT" + NTF_num + "_")) {
+                        var value = inputs[v].value;
+                        params += name + "," + param_to_string(value) + "\n";
+                    }
+                }
+                if (name.startsWith("INS_")) {
+                    var value = inputs[v].value;
+                    params += name + "," + param_to_string(value) + "\n";
+                }
+            }
             }
             if (name.startsWith(get_angle_param_prefix())) {
                 var value = inputs[v].value;
