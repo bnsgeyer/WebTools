@@ -1872,7 +1872,6 @@ function save_parameters() {
                     params += name + "," + param_to_string(value) + "\n";
                 }
             }
-            }
             if (name.startsWith(get_angle_param_prefix())) {
                 var value = inputs[v].value;
                 params += name + "," + param_to_string(value) + "\n";
