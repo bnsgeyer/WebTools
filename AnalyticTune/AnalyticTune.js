@@ -1130,7 +1130,7 @@ function calculate_freq_resp() {
 
     var H_acft
     var coh_acft
-    if (document.getElementById('UseAttitude' + get_page_suffix()).checked && page_axis != "Vertical") {
+    if (document.getElementById('UseAttitude' + get_page_suffix()).checked && (page_axis != "Vertical" && page_axis != "Vertical-Accel")) {
         [H_acft, coh_acft] = calculate_freq_resp_from_FFT(data_set.FFT.ActInput, data_set.FFT.Att, start_index, end_index, mean_length, window_size, sample_rate)
     } else {
         [H_acft, coh_acft] = calculate_freq_resp_from_FFT(data_set.FFT.ActInput, data_set.FFT.GyroRaw, start_index, end_index, mean_length, window_size, sample_rate)
@@ -1138,7 +1138,7 @@ function calculate_freq_resp() {
 
     var H_rate
     var coh_rate
-    if (document.getElementById('UseAttitude' + get_page_suffix()).checked && page_axis != "Vertical") {
+    if (document.getElementById('UseAttitude' + get_page_suffix()).checked && (page_axis != "Vertical" && page_axis != "Vertical-Accel")) {
         [H_rate, coh_rate] = calculate_freq_resp_from_FFT(data_set.FFT.RateTgt, data_set.FFT.Att, start_index, end_index, mean_length, window_size, sample_rate)
     } else {
         [H_rate, coh_rate] = calculate_freq_resp_from_FFT(data_set.FFT.RateTgt, data_set.FFT.GyroRaw, start_index, end_index, mean_length, window_size, sample_rate)
@@ -1193,7 +1193,7 @@ function calculate_freq_resp() {
         freq_tf[k-1] = data_set.FFT.bins[k]
     }
 
-    if (document.getElementById('UseAttitude' + get_page_suffix()).checked && page_axis != "Vertical") {
+    if (document.getElementById('UseAttitude' + get_page_suffix()).checked && (page_axis != "Vertical" && page_axis != "Vertical-Accel")) {
         var loop_rate = get_form("SCHED_LOOP_RATE")
         // determine transfer function for s
         var der_filter = []
@@ -1219,6 +1219,17 @@ function calculate_freq_resp() {
     } else if (page_axis == "Vertical-Accel" || page_axis == "Vertical") {
         [H_rate_pred, H_att_ff_pred, H_pilot_pred, H_DRB_pred, H_att_nff_pred, H_att_bl_pred, H_rate_bl_pred, H_sys_bl_pred] = calculate_posctrl_vert_predicted_TF(H_acft_tf, sample_rate, window_size)
         if (document.getElementById('UseAttitude' + get_page_suffix()).checked) {
+            // for the vertical-accel page axis, the transfer fuction must be converted from accel/desired accel to velocity/desired accel.
+            if (page_axis == "Vertical-Accel") {
+                var loop_rate = get_form("SCHED_LOOP_RATE")
+                // determine transfer function for 1/s
+                var integrator_filter = []
+                integrator_filter.push(new PID(loop_rate, 0, 1, 0, 0, 0))
+                const integrator_H = evaluate_transfer_functions([integrator_filter], sample_rate * 0.5, sample_rate / window_size, false, false)
+
+                // multiply transfer functions by 1/s to change output from acceleration to velocity
+                H_pilot_tf = complex_mul(H_pilot_tf, integrator_H.H_total)
+            }
             var H_dummy
             [H_dummy, H_att_ff_pred, H_pilot_pred, H_DRB_pred, H_att_nff_pred, H_att_bl_pred, H_rate_bl_pred, H_sys_bl_pred] = calculate_posctrl_predicted_TF(H_pilot_tf, sample_rate, window_size)
         } else {
@@ -2189,7 +2200,7 @@ function get_plotted_frequency_response() {
     } else if (document.getElementById("type_Rate_Ctrlr" + get_page_suffix()).checked) {
         calc_fr = calc_freq_resp.ratectrl_H
         calc_fr_coh = calc_freq_resp.ratectrl_coh
-        if (sid_axis > 9 && sid_axis < 14) {
+        if (sid_axis > 9 && sid_axis < 13) {
             show_calc = false
         }
         pred_fr = pred_freq_resp.ratectrl_H
